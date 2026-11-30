@@ -2,12 +2,12 @@
 
     python train/add_pile_crops.py --pile-crops /content/drive/MyDrive/brickmatch/pile_crops
 
-    piles 2-6, 8  -> data/crops/train/<type>/   the classifier learns from these
-    pile 1        -> data/crops/val/<type>/     picks the best epoch (one of every type, 24 crops)
-    piles 7, 9, 10 -> data/pile_test/<type>/    never trained on: the before-vs-after test
+    piles 2-6, 8, 11-13      -> data/crops/train/<type>/   the classifier learns from these
+    pile 1                   -> data/crops/val/<type>/     picks the best epoch (one of every first-8 type)
+    piles 7, 9, 10, 14, 15   -> data/pile_test/<type>/     never trained on: the before-vs-after test
 
-Piles 7, 9 and 10 are also the detector's val and test piles, so train/eval_piles.py on them stays fair for
-both the old and the new classifier. Crops labeled not_a_piece are skipped. Only piles marked done in
+The test piles are also the detector's val and test piles (train/split_detect.py), so train/eval_piles.py on
+them stays fair for both the old and the new models. Crops labeled not_a_piece are skipped. Only piles marked done in
 train/pile_labels.py are used, so a half-checked pile can't sneak in wrong labels.
 """
 import argparse
@@ -17,7 +17,7 @@ import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SPLIT = {1: "val", 7: "test", 9: "test", 10: "test"}  # the rest is train
+SPLIT = {1: "val", 7: "test", 9: "test", 10: "test", 14: "test", 15: "test"}  # the rest is train
 
 
 def main():
