@@ -15,11 +15,33 @@ from pathlib import Path
 
 import yaml
 
-from brickmatch.instructions import NAMES
 from brickmatch.match import load_builds
 
 ROOT = Path(__file__).resolve().parent.parent
 BOX = yaml.safe_load((ROOT / "configs/box_10698_colors.yaml").read_text())
+
+
+PARTS = {p["id"]: p["part"] for p in yaml.safe_load((ROOT / "configs/pieces.yaml").read_text())["pieces"]}
+# What kind of piece it is, in words, so a 1x2 brick and a 1x2 plate can't be mixed up.
+KIND = {
+    "brick": ("Brick", "tall"),
+    "plate": ("Plate", "flat, a third as tall as a brick"),
+    "slope45": ("Slope", "roof piece"),
+    "slope_inv45": ("Inverted slope", "upside-down roof piece"),
+    "arch": ("Arch", "curved cut-out underneath"),
+    "window": ("Window", "with clear glass"),
+}
+
+
+NEW = {"brick_2x3", "slope45_2x4", "slope_inv45_2x2", "arch_1x4", "window_1x2x2"}  # added 2026-11-30
+
+
+def label(piece):
+    """e.g. '**Brick** 1x2 (tall, part 3004)' or '**Plate** 1x2 (flat, a third as tall as a brick, part 3023)'."""
+    kind, size = piece.rsplit("_", 1)
+    word, note = KIND.get(kind, (kind.title(), ""))
+    text = f"**{word}** {size} ({note}, part {PARTS.get(piece, '?')})" if note else f"**{word}** {size}"
+    return text + (" *new*" if piece in NEW else "")
 
 
 def _box_name(color_id):
@@ -72,7 +94,7 @@ def markdown(builds):
         lines += [f"### {b['name']} (`{b['id']}`, {total} pieces)", "", "| Piece | How many | Colors |", "|---|---|---|"]
         for piece, colors in sorted(p.items(), key=lambda t: -sum(t[1].values())):
             cs = ", ".join(f"{n} {c.lower()}" for c, n in colors.most_common())
-            lines.append(f"| {NAMES.get(piece, piece)} | {sum(colors.values())} | {cs} |")
+            lines.append(f"| {label(piece)} | {sum(colors.values())} | {cs} |")
         lines.append("")
     return "\n".join(lines)
 
@@ -98,7 +120,7 @@ def by_color(builds):
         rows = sorted(((piece, n) for (cc, piece), n in most.items() if cc == c), key=lambda t: -t[1])
         lines += [f"### {c}", "", "| Piece | Most needed | Used in |", "|---|---|---|"]
         for piece, n in rows:
-            lines.append(f"| {NAMES.get(piece, piece)} | {n} | {', '.join(sorted(users[(c, piece)]))} |")
+            lines.append(f"| {label(piece)} | {n} | {', '.join(sorted(users[(c, piece)]))} |")
         lines.append("")
     lines += ["## Part 2: each build, color by color", ""]
     for b in builds:
@@ -110,7 +132,7 @@ def by_color(builds):
             for c, n in cs.items():
                 per.setdefault(c, []).append((piece, n))
         for c in sorted(per, key=lambda c: -sum(n for _, n in per[c])):
-            items = ", ".join(f"{n} x {NAMES.get(pc, pc)}" for pc, n in sorted(per[c], key=lambda t: -t[1]))
+            items = ", ".join(f"{n} x {label(pc)}" for pc, n in sorted(per[c], key=lambda t: -t[1]))
             lines.append(f"- **{c}**: {items}")
         lines.append("")
     return "\n".join(lines)
