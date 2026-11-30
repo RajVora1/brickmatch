@@ -11,7 +11,9 @@ sys.path.insert(0, str(ROOT))
 from brickmatch.instructions import check_layout, first_stuck_step, make_steps, step_text  # noqa: E402
 from brickmatch.match import load_builds, rank_builds  # noqa: E402
 
-TIER1 = {p["id"] for p in yaml.safe_load((ROOT / "configs" / "pieces.yaml").read_text())["pieces"] if p["tier"] == 1}
+PIECES = yaml.safe_load((ROOT / "configs" / "pieces.yaml").read_text())["pieces"]
+TIER1 = {p["id"] for p in PIECES if p["tier"] == 1}
+IN_BOX = {p["id"]: p["in_box"] for p in PIECES}
 CATEGORIES = {"tower", "wall", "bridge", "house"}
 
 
@@ -20,6 +22,28 @@ def test_builds_use_tier1_pieces_only():
         for p in b["parts"]:
             assert p["piece"] in TIER1, f"{b['id']} uses {p['piece']}, not a tier-1 piece"
             assert p["count"] > 0
+
+
+def test_every_build_fits_in_one_box():
+    """Each build can be made from one LEGO Classic Large Creative Brick Box (10698)."""
+    for b in load_builds():
+        for p in b["parts"]:
+            assert p["count"] <= IN_BOX[p["piece"]], f"{b['id']} needs {p['count']} {p['piece']}, box has {IN_BOX[p['piece']]}"
+
+
+def test_new_shapes_rest_on_the_right_studs():
+    # An inverted slope only reaches down on its back row, so it can't sit on a brick under its overhang.
+    inv = {"id": "i", "parts": [{"piece": "brick_1x2", "count": 1}, {"piece": "slope_inv45_2x2", "count": 1}],
+           "layout": [{"piece": "brick_1x2", "x": 0, "y": 1, "z": 0, "rot": 0},
+                      {"piece": "slope_inv45_2x2", "x": 0, "y": 0, "z": 3, "rot": 0}]}
+    assert check_layout(inv) == []
+    inv["layout"][0]["y"] = 0  # brick under the overhang row instead
+    assert any("not pressed onto" in m for m in check_layout(inv))
+    # An arch stands on its two ends; a brick under the opening doesn't hold it up.
+    arch = {"id": "a", "parts": [{"piece": "brick_1x2", "count": 1}, {"piece": "arch_1x4", "count": 1}],
+            "layout": [{"piece": "brick_1x2", "x": 1, "y": 0, "z": 0, "rot": 0},
+                       {"piece": "arch_1x4", "x": 0, "y": 0, "z": 3, "rot": 0}]}
+    assert any("not pressed onto" in m for m in check_layout(arch))
 
 
 def test_ids_unique_and_categories_known():
