@@ -4,7 +4,8 @@
         --classifier runs/classifier_resnet18_1.0_pad_bal.pt
 
 The detector trained on piles 1-6 and 8, so only val (7, 9) and test (10) are fair for the whole pipeline.
-The classifier never saw a pile, so for it every pile is new.
+A classifier retrained on pile crops (docs/pile-retraining.md) learned from piles 1-6 and 8 too, never 7, 9, 10,
+so before-vs-after comparisons on val and test stay fair.
 """
 import argparse
 import json
