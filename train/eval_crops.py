@@ -30,7 +30,7 @@ def score(classifier, folder):
                     right[d.name] += 1
                 else:
                     mixups[(d.name, pred)] += 1
-    return right, total, mixups
+    return right, total, mixups, classes
 
 
 def main():
@@ -38,11 +38,18 @@ def main():
     ap.add_argument("--classifier", required=True)
     ap.add_argument("--crops", required=True)
     args = ap.parse_args()
-    right, total, mixups = score(args.classifier, args.crops)
+    right, total, mixups, classes = score(args.classifier, args.crops)
     n_right, n = sum(right.values()), sum(total.values())
     print(f"{Path(args.classifier).name} on {args.crops}: {n_right}/{n} right ({n_right / max(n, 1):.0%})")
+    unknown = [t for t in total if t not in classes]
+    if unknown:
+        # An older model can't name types it was never trained on, so also score it on the ones it knows.
+        k_right = sum(right[t] for t in total if t not in unknown)
+        k_n = sum(total[t] for t in total if t not in unknown)
+        print(f"  on the {len(total) - len(unknown)} types this model knows: {k_right}/{k_n} ({k_right / max(k_n, 1):.0%});"
+              f" it has never seen {', '.join(sorted(unknown))}")
     for t in sorted(total):
-        print(f"  {t:12s} {right[t]:3d}/{total[t]:3d}")
+        print(f"  {t:16s} {right[t]:3d}/{total[t]:3d}" + ("  (unknown to this model)" if t in unknown else ""))
     if mixups:
         print("mix-ups (true -> predicted):")
         for (t, p), k in mixups.most_common():

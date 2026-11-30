@@ -1,5 +1,8 @@
 # Retrain the classifier on pile crops (step by step)
 
+> **Training on all 13 types (with the 5 newer pieces)?** Follow `docs/new-pieces-training.md`. It uses the
+> same tools, and Step 3 below explains the label check it relies on.
+
 **Why:** the classifier learned only from single-type photos: one kind of piece, spread out, on one
 background. On mixed piles it mixes up shapes (1x4 called 2x4, brick 1x2 called plate 1x2, 1x2 and slope 2x1
 called 1x1). That's the **domain gap**: the training photos don't look like the photos you actually care
