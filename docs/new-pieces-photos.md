@@ -40,6 +40,9 @@ Make **5 new piles** (pile 11 to 15). Each one mixes some new pieces with some o
 pieces per pile. Take **3 photos** of each pile from different angles, and write down the count of each type. In
 at least 2 piles, let some pieces touch or overlap a little.
 
+Piles 14 and 15 are held out as the test set, so put **every new piece in at least one of piles 11 to 13 and
+at least one of piles 14 and 15**.
+
 Save them as `data/raw/my_piles/pile_011_1.jpg` and so on, and add a row per photo to
 `data/raw/my_piles/counts.json` using the piece ids above. Send them in the project chat with the counts as
 the caption, like before.
