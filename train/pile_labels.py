@@ -15,10 +15,15 @@ import re
 from collections import Counter
 from pathlib import Path
 
-TYPES = ["brick_1x1", "brick_1x2", "brick_1x4", "brick_2x2", "brick_2x4", "plate_1x2", "slope45_2x1", "slope45_2x2"]
-# Short names so fixes are quick to type. The full names work too.
+import yaml
+
+# The types the model knows: tier 1 in configs/pieces.yaml. Add a type there and it can be used here too.
+_PIECES = yaml.safe_load((Path(__file__).resolve().parent.parent / "configs/pieces.yaml").read_text())["pieces"]
+TYPES = [p["id"] for p in _PIECES if p["tier"] == 1]
+# Short names so fixes are quick to type. The full ids always work too.
 ALIASES = {"1x1": "brick_1x1", "1x2": "brick_1x2", "1x4": "brick_1x4", "2x2": "brick_2x2", "2x4": "brick_2x4",
            "p1x2": "plate_1x2", "s2x1": "slope45_2x1", "s2x2": "slope45_2x2", "x": "not_a_piece"}
+ALIASES = {k: v for k, v in ALIASES.items() if v in TYPES or v == "not_a_piece"}
 SHORT = {v: k for k, v in ALIASES.items()}
 NOT_A_PIECE = "not_a_piece"  # a box with no piece in it, or two pieces; left out of training
 
@@ -81,12 +86,13 @@ def show(pile):
 
 
 def fix(photo, changes):
-    """changes: {crop number: type}, e.g. {3: 'p1x2', 7: 'x'}. Types: 1x1 1x2 1x4 2x2 2x4 p1x2 s2x1 s2x2,
-    or x for a box that isn't one whole piece."""
+    """changes: {crop number: type}, e.g. {3: 'p1x2', 7: 'x'}. Types: a short name (1x1 1x2 1x4 2x2 2x4 p1x2
+    s2x1 s2x2), any tier-1 id from configs/pieces.yaml, or x for a box that isn't one whole piece."""
     for k, piece in changes.items():
         piece = ALIASES.get(piece, piece)
         if piece not in TYPES and piece != NOT_A_PIECE:
-            raise ValueError(f"unknown type {piece!r}; use one of {', '.join(ALIASES)}")
+            raise ValueError(f"unknown type {piece!r}; use a short name ({', '.join(ALIASES)}) "
+                             f"or a full id ({', '.join(TYPES)})")
         name = f"{photo}_{int(k):02d}.jpg"
         if name not in _data["crops"]:
             raise ValueError(f"no crop {name}")
