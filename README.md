@@ -32,22 +32,24 @@ Two-stage design (mentor's advice): finding pieces and naming them are separate 
 
 ## Starting piece list (recommendation, adjust freely)
 
-8 tier-1 types, all well stocked in the LEGO Classic Large Creative Brick Box (10698) used for data collection:
+13 tier-1 types, all in the LEGO Classic Large Creative Brick Box (10698) used for data collection. The first 8 came
+first; the last 5 (marked *new*) were added on 2026-11-30 so builds can have bigger roofs, overhangs, arches and windows:
 
-- **Bricks:** 1x1, 1x2, 1x4, 2x2, 2x4
+- **Bricks:** 1x1, 1x2, 1x4, 2x2, 2x4, 2x3 (*new*)
 - **Plates:** 1x2
-- **Slopes 45°:** 2x1, 2x2
+- **Slopes 45°:** 2x1, 2x2, 2x4 (*new*), inverted 2x2 (*new*)
+- **House parts:** arch 1x4 (*new*), window 1x2x2 (*new*)
 
-Tier 2, add once tier 1 works:
-- plate 2x2, plate 2x4, window 1x2x2, door frame 1x4x6: needed for houses, but 10698 has too few of them (a Pick a Brick top-up fixes that)
-- brick 2x3, plate 1x4, tile 1x2: left out at first because they're the classic confusions
+Every build has to fit in one 10698 box (`in_box` in `configs/pieces.yaml`, checked by the tests).
+
+Tier 2, not learned yet: plate 1x4, plate 2x2, plate 2x4, door frame 1x4x6, tile 1x2.
 
 **Color is not part of the class.** The classifier predicts type; color comes from the median pixel inside each box, matched to `colors.yaml`.
 
 ## Plan
 
 1. **Setup and warm-up**: PyTorch on Colab/Kaggle; train a classifier on Kaggle "Images of LEGO Bricks".
-2. **Builds and matcher**: `builds.json` has 24 hand-made builds (6 towers, 6 walls, 5 bridges, 7 houses) using only tier-1 pieces; `python tests/test_builds.py` checks them. Try `python -m brickmatch.match '{"brick_2x2": 8}'`.
+2. **Builds and matcher**: `builds.json` has 30 hand-made builds (8 towers, 7 walls, 6 bridges, 9 houses) using only tier-1 pieces; `python tests/test_builds.py` checks them. Try `python -m brickmatch.match '{"brick_2x2": 8}'`.
 3. **Collect and label**: mixed piles (boxes only) and single-type piles (free type labels). See `docs/labeling-guide.md`.
 4. **Stage 1**: `python train/train_detector.py`. Watch recall.
 5. **Stage 2**: `python train/train_classifier.py --arch resnet18`, then `--arch vit_b_16`; repeat with `--train-fraction 0.25 / 0.5` to see how each scales with data.

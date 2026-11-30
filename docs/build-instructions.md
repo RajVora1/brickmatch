@@ -45,6 +45,19 @@ Step 2: 3 pieces, on top of step 1
 At rot 0, bricks and plates lie along x (a 1x4 covers x to x+3), and slopes are 2 deep along y with their studs
 on the back row.
 
+The newer shapes:
+
+- **Slope 2x4**: like the 2x2 slope but 4 wide (4 along x, 2 deep at rot 0).
+- **Inverted slope 2x2**: full 2x2 of studs on top, but only the back row reaches the bottom. The other row
+  overhangs, angled underneath. `rot` sets which way the overhang points (0 = toward the front), like a slope.
+  Only its back row can sit on studs below.
+- **Arch 1x4**: 4 along x at rot 0. It stands on its two end studs, with an opening under the middle two.
+- **Window 1x2x2**: 2 along x at rot 0 and 2 bricks tall (z grows by 6). The glass is drawn on its long sides.
+- **Brick 2x3**: 3 along x, 2 deep at rot 0.
+
+The `color` field can also use a few extra box colors for drawing only (magenta, lime, medium_azure,
+reddish_brown, dark_red, orange, medium_nougat, dark_bluish_gray), listed in `brickmatch/instructions.py`.
+
 The 3D viewer (below) reads this same format, so every build with a layout can be shown in 3D.
 
 ## Adding a new build
@@ -53,7 +66,7 @@ The 3D viewer (below) reads this same format, so every build with a layout can b
 2. For each piece, write down its corner stud, its row height in plate units, and its rotation.
 3. Add the build to `builds/builds.json` with its `parts` and a `"layout": [...]`.
 4. Run the checks: `python -m pytest tests`. They fail if the layout doesn't match the parts list, if two pieces
-   overlap, or if a piece floats (isn't pressed onto studs below it, and a slope only has studs on its back row).
+   overlap, or if a piece floats (isn't pressed onto studs below it; a slope only has studs on its back row, an inverted slope only reaches down on its back row, and an arch only on its ends). Another test checks the build fits in one 10698 box.
 5. Look at the pictures:
 
 ```
