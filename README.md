@@ -24,6 +24,8 @@ Two-stage design (mentor's advice): finding pieces and naming them are separate 
 | `builds/builds.json` | Builds database: towers, bridges, walls, houses with parts lists |
 | `train/train_detector.py` | Stage 1: fine-tune YOLO as a one-class piece finder |
 | `train/train_classifier.py` | Stage 2: train ResNet-18 or ViT-B/16 on crops, with a data-size option |
+| `train/cut_pile_crops.py`, `train/pile_labels.py`, `train/add_pile_crops.py` | Turn the pile boxes into labeled classifier crops (see `docs/pile-retraining.md`) |
+| `train/eval_crops.py`, `train/eval_piles.py` | Score a classifier on labeled crops / the whole pipeline on held-out piles |
 | `brickmatch/pipeline.py` | Photo in, counts and ranked builds out |
 | `brickmatch/match.py` | Ranks builds by coverage and lists missing pieces |
 | `eval/evaluate.py` | Counting error + "are recommended builds really buildable?" |
