@@ -7,6 +7,7 @@ from a full box.
 
     python -m brickmatch.colors_plan            # every build, as a Markdown table
     python -m brickmatch.colors_plan house_hut  # one build
+    python -m brickmatch.colors_plan --by-color # one color at a time, for sorting through the box
 """
 import argparse
 from collections import Counter
@@ -76,9 +77,49 @@ def markdown(builds):
     return "\n".join(lines)
 
 
+def by_color(builds):
+    """Markdown grouped by color, so you can go through the box one color at a time.
+
+    Part 1: for each color, each piece type, the most any one build needs (builds are made one at a time) and which
+    builds use it. Part 2: each build's parts grouped by color.
+    """
+    plans = {b["id"]: plan(b) for b in builds}
+    names = {b["id"]: b["name"] for b in builds}
+    most, users = Counter(), {}
+    for bid, pl in plans.items():
+        for piece, colors in pl.items():
+            for c, n in colors.items():
+                most[(c, piece)] = max(most[(c, piece)], n)
+                users.setdefault((c, piece), []).append(names[bid])
+    colors = sorted({c for c, _ in most}, key=lambda c: (-sum(n for (cc, _), n in most.items() if cc == c), c))
+    lines = ["## Part 1: each color across all builds", "",
+             "\"Most needed\" is the most any one build uses, since you build one at a time.", ""]
+    for c in colors:
+        rows = sorted(((piece, n) for (cc, piece), n in most.items() if cc == c), key=lambda t: -t[1])
+        lines += [f"### {c}", "", "| Piece | Most needed | Used in |", "|---|---|---|"]
+        for piece, n in rows:
+            lines.append(f"| {NAMES.get(piece, piece)} | {n} | {', '.join(sorted(users[(c, piece)]))} |")
+        lines.append("")
+    lines += ["## Part 2: each build, color by color", ""]
+    for b in builds:
+        pl = plans[b["id"]]
+        total = sum(part["count"] for part in b["parts"])
+        lines += [f"### {b['name']} ({total} pieces)", ""]
+        per = {}
+        for piece, cs in pl.items():
+            for c, n in cs.items():
+                per.setdefault(c, []).append((piece, n))
+        for c in sorted(per, key=lambda c: -sum(n for _, n in per[c])):
+            items = ", ".join(f"{n} x {NAMES.get(pc, pc)}" for pc, n in sorted(per[c], key=lambda t: -t[1]))
+            lines.append(f"- **{c}**: {items}")
+        lines.append("")
+    return "\n".join(lines)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("build", nargs="?", help="build id; leave out for all builds")
+    ap.add_argument("--by-color", action="store_true", help="group by color instead of by piece")
     args = ap.parse_args()
     builds = [b for b in load_builds() if args.build in (None, b["id"])]
-    print(markdown(builds))
+    print(by_color(builds) if args.by_color else markdown(builds))
