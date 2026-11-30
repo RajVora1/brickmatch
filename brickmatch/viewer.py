@@ -25,7 +25,7 @@ import html
 import json
 from pathlib import Path
 
-from brickmatch.instructions import NAMES, SLOPES, _rgb, cells, footprint, get_build, make_steps, stud_cells
+from brickmatch.instructions import INVERTED, NAMES, SLOPES, _rgb, cells, footprint, get_build, make_steps, stud_cells
 
 PLATE = 0.4  # plate height in studs (a real plate is 3.2 mm, a stud pitch 8 mm)
 GAP = 0.012  # how far each side of a piece is pulled in, so neighbours show a seam
@@ -39,15 +39,28 @@ def _solid(p):
     each face is a list of vertex indices around one flat side.
     """
     w, d, h = footprint(p)
-    if p["piece"] in SLOPES:
-        sw = (w if p.get("rot", 0) in (0, 180) else d)  # width across the slope at rot 0 (1 or 2)
-        # Side view at rot 0 (y, z): front bottom, back bottom, back top, ridge (end of the stud row), front top.
-        # The slope runs from the full height at y=1 down to 1 plate at the front edge (y=0).
-        profile = [(0, 0), (2, 0), (2, 3 * PLATE), (1, 3 * PLATE), (0, PLATE)]
+    if p["piece"] in SLOPES or p["piece"] in INVERTED:
+        sw = (w if p.get("rot", 0) in (0, 180) else d)  # width across the slope at rot 0
+        if p["piece"] in SLOPES:
+            # Side view at rot 0 (y, z): front bottom, back bottom, back top, ridge (end of the stud row), front top.
+            # The slope runs from the full height at y=1 down to 1 plate at the front edge (y=0).
+            profile = [(0, 0), (2, 0), (2, 3 * PLATE), (1, 3 * PLATE), (0, PLATE)]
+        else:
+            # Inverted slope: full top; the underside rises from the bottom at y=1 to 2 plates up at the front edge.
+            profile = [(1, 0), (2, 0), (2, 3 * PLATE), (0, 3 * PLATE), (0, 2 * PLATE)]
         verts = [(x, y, z) for x in (0, sw) for y, z in profile]
         n = len(profile)
         faces = [list(range(n)), list(range(n, 2 * n))]  # the two pentagon ends
-        faces += [[i, (i + 1) % n, n + (i + 1) % n, n + i] for i in range(n)]  # bottom, back, top, slope, front
+        faces += [[i, (i + 1) % n, n + (i + 1) % n, n + i] for i in range(n)]  # the sides around the profile
+        verts = [_turn(v, p.get("rot", 0)) for v in verts]
+    elif p["piece"] == "arch_1x4":
+        # Front view at rot 0 (x, z): a pointed opening under the middle, split at x=2 into two convex halves.
+        profile = [(0, 0), (1, 0), (2, 2 * PLATE), (3, 0), (4, 0), (4, 3 * PLATE), (2, 3 * PLATE), (0, 3 * PLATE)]
+        verts = [(x, y, z) for y in (0, 1) for x, z in profile]
+        n = len(profile)
+        halves = [[0, 1, 2, 6, 7], [2, 3, 4, 5, 6]]
+        faces = halves + [[n + i for i in h] for h in halves]
+        faces += [[i, (i + 1) % n, n + (i + 1) % n, n + i] for i in range(n)]
         verts = [_turn(v, p.get("rot", 0)) for v in verts]
     else:
         verts = [(x, y, z) for x in (0, w) for y in (0, d) for z in (0, h * PLATE)]
@@ -273,6 +286,7 @@ const groups = S.pieces.map(p => {
     color, roughness: 0.55, metalness: 0.0, flatShading: false,
     transparent: ghost, opacity: ghost ? 0.35 : 1, depthWrite: !ghost,
     polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,  // keep outlines on top of their faces
+    side: THREE.DoubleSide,  // arches have inward-facing sides the outward-facing guess can get wrong
   });
   // Outlines: dark for owned pieces (like the booklet), bright red for missing ones.
   const edgeMat = new THREE.LineBasicMaterial({ color: ghost ? 0xe00000 : new THREE.Color(p.color).multiplyScalar(0.08) });

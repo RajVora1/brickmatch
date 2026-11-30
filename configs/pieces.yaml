@@ -20,6 +20,9 @@ pieces:
   # --- Slopes (roofs) ---
   - {id: slope45_2x1, part: "3040", name: "Slope 45 2 x 1", tier: 1}
   - {id: slope45_2x2, part: "3039", name: "Slope 45 2 x 2", tier: 1}
+  - {id: slope45_2x4, part: "3037", name: "Slope 45 2 x 4", tier: 2}  # 8 in 10698 (4 magenta, 4 yellow)
+  - {id: slope_inv45_2x2, part: "3660", name: "Slope, Inverted 45 2 x 2", tier: 2}  # 18 in 10698
+  - {id: arch_1x4,   part: "3659", name: "Arch 1 x 4",   tier: 2}  # 4 in 10698 (red)
   # --- House parts ---
   - {id: window_1x2x2, part: "60592", name: "Window 1 x 2 x 2 Flat Front", tier: 2}  # only 5 in 10698
   - {id: door_frame_1x4x6, part: "60596", name: "Door Frame 1 x 4 x 6", tier: 2}  # only 1 in 10698
