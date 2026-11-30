@@ -1,0 +1,16 @@
+# How many of each tier-1 piece, by color, are in LEGO Classic Large Creative Brick Box 10698 (790 pieces).
+# Source: BrickLink inventory for set 10698-1 (regular items). Colors use BrickLink names.
+# Totals match `in_box` in pieces.yaml. Used by brickmatch/colors_plan.py to pick real colors for each build.
+brick_1x1: {Bright Pink: 6, Dark Red: 4, Light Bluish Gray: 4, Lime: 8, Magenta: 4, Medium Lavender: 6, Medium Nougat: 8, White: 4, Yellow: 4}
+brick_1x2: {Black: 4, Bright Green: 4, Bright Light Yellow: 8, Bright Pink: 8, Dark Azure: 8, Dark Blue: 16, Dark Bluish Gray: 4, Dark Green: 8, Dark Red: 4, Light Bluish Gray: 8, Lime: 4, Medium Azure: 4, Medium Nougat: 8, Orange: 12, Red: 8, Tan: 4, White: 4, Yellowish Green: 4}
+brick_1x4: {Bright Light Yellow: 8, Bright Pink: 4, Light Bluish Gray: 4, Medium Azure: 4, Orange: 4, Reddish Brown: 4}
+brick_2x2: {Blue: 4, Bright Pink: 8, Dark Pink: 4, Dark Purple: 4, Dark Red: 4, Dark Tan: 4, Green: 4, Lime: 4, Medium Azure: 4, Medium Nougat: 8, Orange: 4, Red: 4, Trans-Red: 1, Yellow: 4}
+brick_2x3: {Black: 8, Blue: 4, Lime: 4, Reddish Brown: 4}
+brick_2x4: {Blue: 6, Bright Light Orange: 4, Bright Pink: 4, Dark Azure: 4, Dark Bluish Gray: 3, Dark Green: 4, Dark Purple: 4, Dark Tan: 4, Green: 4, Light Bluish Gray: 4, Lime: 6, Medium Azure: 4, Orange: 2, Red: 8, Tan: 2, Yellow: 4}
+plate_1x2: {Dark Azure: 4, Orange: 2, Tan: 4}
+slope45_2x1: {Black: 4, Green: 4, Magenta: 4, Medium Azure: 8, Medium Nougat: 2, Reddish Brown: 2, Tan: 4, White: 2}
+slope45_2x2: {Blue: 4, Bright Light Orange: 4, Green: 4, Lime: 4, Magenta: 8, Medium Lavender: 4, Trans-Clear: 2}
+slope45_2x4: {Magenta: 4, Yellow: 4}
+slope_inv45_2x2: {Lime: 4, Medium Azure: 4, Reddish Brown: 4, Tan: 2, White: 4}
+arch_1x4: {Red: 4}
+window_1x2x2: {Black: 2, White: 3}
