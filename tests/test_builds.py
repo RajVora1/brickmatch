@@ -119,3 +119,13 @@ if __name__ == "__main__":
             fn()
     print(f"ok: {len(load_builds())} builds, by category {dict(Counter(b['category'] for b in load_builds()))}, "
           f"{sum(bool(b.get('layout')) for b in load_builds())} with step-by-step layouts")
+
+
+def test_every_build_has_a_color_plan_from_one_box():
+    """The box has enough pieces in real colors for each build (see brickmatch/colors_plan.py)."""
+    from brickmatch.colors_plan import BOX, plan  # noqa: PLC0415
+    for b in load_builds():
+        for piece, colors in plan(b).items():
+            for color, n in colors.items():
+                assert n <= BOX[piece][color], f"{b['id']}: {n} {color} {piece}, box has {BOX[piece][color]}"
+            assert sum(colors.values()) == next(p["count"] for p in b["parts"] if p["piece"] == piece)
