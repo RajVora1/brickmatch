@@ -60,6 +60,28 @@ reddish_brown, dark_red, orange, medium_nougat, dark_bluish_gray), listed in `br
 
 The 3D viewer (below) reads this same format, so every build with a layout can be shown in 3D.
 
+## Generated builds
+
+The builds that use the newer pieces (townhouse, castle keep, tower bridge and five more) are made by
+`builds/generate_builds.py` instead of by hand. Each one is a short recipe: the size of the walls, where the
+windows, doors and arches go, and the roof. Helper functions fill every wall layer with 1x4 and 1x2 bricks,
+switching which wall owns the corners and which brick size comes first on alternate layers, so joints don't line
+up from one layer to the next (like a real brick wall). Every generated build goes through `check_layout` before
+it's written. Run `python builds/generate_builds.py` after changing a recipe, and `--check` to see that
+builds.json is up to date.
+
+## How a booklet is made
+
+1. **Layout**: every piece's position in `builds.json` (by hand or from the generator).
+2. **Checks** (`check_layout` and the tests): no overlaps, nothing floating, parts list matches, fits in one box.
+3. **Steps** (`make_steps`, `booklet_steps`): layers bottom to top, each split into steps of at most 4 pieces,
+   back pieces first.
+4. **Pictures** (`brickmatch/render.py`): each piece is cut into stud-sized cells, which are painted back to front
+   (the painter's algorithm), so pieces never look like they're inside each other. Slopes, arches and windows
+   are cells cut by a flat plane.
+5. **Pages** (`brickmatch/booklet.py`): matplotlib lays out the cover, the step pages (parts box, step number,
+   picture) and the parts list, and saves a PDF.
+
 ## Adding a new build
 
 1. Build it for real (or sketch it on squared paper), one row at a time from the bottom.
