@@ -522,6 +522,7 @@
     for (const p of state.catalog.pieces) { state.names[p.id] = p.name; state.parts[p.id] = p.part; }
     for (const c of state.catalog.colors) state.colors[c.id] = c.rgb;
     $("#fact-builds").textContent = state.catalog.builds.length;
+    $("#num-builds").textContent = state.catalog.builds.length;
     $("#fact-types").textContent = state.catalog.pieces.filter((p) => p.tier === 1).length;
     renderTabs();
     renderBuilds();
