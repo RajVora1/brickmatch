@@ -364,7 +364,7 @@
     $("#builds-title").textContent = counting ? (ready ? `You can build ${plural(ready, "thing")} right now` : "Your closest builds") : "Pick a build";
     $("#builds-intro").textContent = counting
       ? "Ranked by how many of each build's pieces you already have. Red tags are the pieces you're missing."
-      : `All ${state.catalog.builds.length} builds use only the 8 basic piece types. Find your pieces first and they'll be ranked by how many you already have.`;
+      : `All ${state.catalog.builds.length} builds use only the ${state.catalog.pieces.filter((p) => p.tier === 1).length} basic piece types. Find your pieces first and they'll be ranked by how many you already have.`;
     const grid = $("#build-grid");
     if (!list.length) { grid.replaceChildren(el("div", { class: "empty", text: "No builds in this group yet." })); return; }
     grid.replaceChildren(...list.map((b) => {
@@ -522,6 +522,7 @@
     for (const p of state.catalog.pieces) { state.names[p.id] = p.name; state.parts[p.id] = p.part; }
     for (const c of state.catalog.colors) state.colors[c.id] = c.rgb;
     $("#fact-builds").textContent = state.catalog.builds.length;
+    $("#fact-types").textContent = state.catalog.pieces.filter((p) => p.tier === 1).length;
     renderTabs();
     renderBuilds();
     loadSamples();

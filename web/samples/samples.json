@@ -39,5 +39,33 @@
    "plate_1x2": 3,
    "brick_2x2": 3
   }
+ },
+ {
+  "id": "pile_014",
+  "photo": "samples/pile_014.jpg",
+  "thumb": "samples/pile_014_thumb.jpg",
+  "label": "Pile 14",
+  "answer": {
+   "arch_1x4": 2,
+   "brick_1x4": 12,
+   "brick_2x4": 4,
+   "slope45_2x2": 1,
+   "slope45_2x4": 3,
+   "slope_inv45_2x2": 4,
+   "window_1x2x2": 2
+  }
+ },
+ {
+  "id": "pile_015",
+  "photo": "samples/pile_015.jpg",
+  "thumb": "samples/pile_015_thumb.jpg",
+  "label": "Pile 15",
+  "answer": {
+   "arch_1x4": 4,
+   "brick_2x3": 8,
+   "slope45_2x4": 8,
+   "slope_inv45_2x2": 10,
+   "window_1x2x2": 5
+  }
  }
 ]
