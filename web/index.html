@@ -43,8 +43,8 @@
       <a class="brick-btn yellow" href="#builds">Browse builds</a>
     </div>
     <ul class="hero-facts">
-      <li><b>8</b> piece types</li>
-      <li><b id="fact-builds">24</b> builds</li>
+      <li><b id="fact-types">13</b> piece types</li>
+      <li><b id="fact-builds">32</b> builds</li>
       <li><b>0</b> new sets to buy</li>
     </ul>
   </div>
@@ -53,7 +53,7 @@
       <img class="float f1" src="generated/builds/house_cottage.png" alt="">
       <img class="float f2" src="generated/builds/tower_lighthouse.png" alt="">
       <img class="float f3" src="generated/builds/bridge_footbridge.png" alt="">
-      <img class="float f4" src="generated/pieces/slope45_2x2.png" alt="">
+      <img class="float f4" src="generated/pieces/arch_1x4.png" alt="">
       <img class="float f5" src="generated/pieces/brick_2x4.png" alt="">
     </div>
   </div>
@@ -135,7 +135,7 @@
     <span class="stepnum">3</span>
     <div>
       <h2 id="builds-title">Pick a build</h2>
-      <p id="builds-intro">All 24 builds use only the 8 basic piece types. Find your pieces first and they'll be ranked by how many you already have.</p>
+      <p id="builds-intro">All 32 builds use only the 13 basic piece types. Find your pieces first and they'll be ranked by how many you already have.</p>
     </div>
   </div>
   <div id="tabs" class="tabs" role="tablist"></div>
@@ -188,7 +188,7 @@
     <li class="p-blue">
       <span class="pnum">2</span>
       <h3>Name each one</h3>
-      <p>Each box is cropped and a ResNet-18 classifier decides which of 8 piece types it is: bricks 1x1 to 2x4, a 1x2 plate and two slopes.</p>
+      <p>Each box is cropped and a ResNet-18 classifier decides which of 13 piece types it is: bricks 1x1 to 2x4, a 1x2 plate, three slopes (one upside down), an arch and a window.</p>
     </li>
     <li class="p-yellow">
       <span class="pnum">3</span>
@@ -202,9 +202,9 @@
     </li>
   </ol>
   <div class="numbers">
-    <div class="num"><b>96%</b><span>of pieces in real photos named right (115 of 120 test crops)</span></div>
-    <div class="num"><b>99.9%</b><span>of pieces found on a held-out pile (recall; pieces weren't touching)</span></div>
-    <div class="num"><b>24</b><span>hand-designed builds, each with a checked layout, 3D view and booklet</span></div>
+    <div class="num"><b>96%</b><span>of pieces found and named right on held-out test piles (152 of 159, all 13 types)</span></div>
+    <div class="num"><b>93%</b><span>of the 5 newest pieces named right in real pile photos (129 of 138)</span></div>
+    <div class="num"><b id="num-builds">32</b><span>hand-designed builds, each with a checked layout, 3D view and booklet</span></div>
   </div>
   <div class="tips">
     <h3>Tips for a good photo</h3>

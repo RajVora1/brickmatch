@@ -45,8 +45,9 @@ pip install torch torchvision
 pip install -r server/requirements.txt
 mkdir weights
 # copy your two models in, with these names:
-#   weights/detector.pt    <- detector_best.pt
-#   weights/classifier.pt  <- runs/classifier_resnet18_1.0_pad_bal.pt
+#   weights/detector.pt    <- detector_13types.pt
+#   weights/classifier.pt  <- runs/classifier_resnet18_1.0_pad_bal_13types.pt
+# (on Raj's Mac both are in ~/BrickMatch/4_models/)
 uvicorn server.app:app --port 7860
 ```
 
@@ -80,26 +81,29 @@ GitHub Pages is free only for public repos.
 ### 3b. Upload the model weights (private)
 
 1. **New > Model** (https://huggingface.co/new). Name `brickmatch-models`, set to **Private**, **Create model**.
-2. Upload the two files with these exact names: `detector.pt` and `classifier.pt`. Easiest from Colab, where they
-   already are. Paste this into a cell (replace `<hf-user>` and paste the **Write** token when asked):
+2. Upload the two 13-type models with these exact names: `detector.pt` and `classifier.pt`. They were trained on the
+   Mac (2026-12-01) and live in `~/BrickMatch/4_models/`:
 
-```python
-from google.colab import drive
-drive.mount('/content/drive')
-!pip install -q huggingface_hub
-from huggingface_hub import HfApi, login
-login()  # paste the Write token
-api = HfApi()
-repo = "<hf-user>/brickmatch-models"
-api.upload_file(path_or_fileobj="/content/drive/MyDrive/brickmatch/detector_best.pt",
-                path_in_repo="detector.pt", repo_id=repo)
-api.upload_file(path_or_fileobj="/content/drive/MyDrive/brickmatch/runs/classifier_resnet18_1.0_pad_bal.pt",
-                path_in_repo="classifier.pt", repo_id=repo)
-print("done")
+   | Upload as | File on the Mac |
+   |---|---|
+   | `detector.pt` | `~/BrickMatch/4_models/detector_13types.pt` |
+   | `classifier.pt` | `~/BrickMatch/4_models/runs/classifier_resnet18_1.0_pad_bal_13types.pt` |
+
+   Easiest: in Terminal on the Mac (replace `<hf-user>`, paste the **Write** token when asked):
+
+```
+pip install -q huggingface_hub
+hf auth login
+cd ~/BrickMatch/4_models
+hf upload <hf-user>/brickmatch-models detector_13types.pt detector.pt
+hf upload <hf-user>/brickmatch-models runs/classifier_resnet18_1.0_pad_bal_13types.pt classifier.pt
 ```
 
-   (Or download the two files from Drive, rename them, and drag them into **Files and versions > Add file > Upload
-   files** on the model page.)
+   (Older `huggingface_hub` versions call the command `huggingface-cli` instead of `hf`. Or copy the two files,
+   rename the copies, and drag them into **Files and versions > Add file > Upload files** on the model page.)
+
+   The old 8-type models (`detector_best.pt`, `classifier_resnet18_1.0_pad_bal.pt`) still work with the site, but
+   they can't see the 5 newer pieces (arch, window, 2x3 brick, 2x4 slope, inverted slope), so use the 13-type ones.
 
 ### 3c. Create the Space
 
