@@ -22,7 +22,9 @@ _PIECES = yaml.safe_load((Path(__file__).resolve().parent.parent / "configs/piec
 TYPES = [p["id"] for p in _PIECES if p["tier"] == 1]
 # Short names so fixes are quick to type. The full ids always work too.
 ALIASES = {"1x1": "brick_1x1", "1x2": "brick_1x2", "1x4": "brick_1x4", "2x2": "brick_2x2", "2x4": "brick_2x4",
-           "p1x2": "plate_1x2", "s2x1": "slope45_2x1", "s2x2": "slope45_2x2", "x": "not_a_piece"}
+           "p1x2": "plate_1x2", "s2x1": "slope45_2x1", "s2x2": "slope45_2x2",
+           "2x3": "brick_2x3", "s2x4": "slope45_2x4", "inv": "slope_inv45_2x2", "arch": "arch_1x4",
+           "win": "window_1x2x2", "x": "not_a_piece"}
 ALIASES = {k: v for k, v in ALIASES.items() if v in TYPES or v == "not_a_piece"}
 SHORT = {v: k for k, v in ALIASES.items()}
 NOT_A_PIECE = "not_a_piece"  # a box with no piece in it, or two pieces; left out of training
@@ -87,7 +89,7 @@ def show(pile):
 
 def fix(photo, changes):
     """changes: {crop number: type}, e.g. {3: 'p1x2', 7: 'x'}. Types: a short name (1x1 1x2 1x4 2x2 2x4 p1x2
-    s2x1 s2x2), any tier-1 id from configs/pieces.yaml, or x for a box that isn't one whole piece."""
+    s2x1 s2x2 2x3 s2x4 inv arch win), any tier-1 id from configs/pieces.yaml, or x for a box that isn't one whole piece."""
     for k, piece in changes.items():
         piece = ALIASES.get(piece, piece)
         if piece not in TYPES and piece != NOT_A_PIECE:
@@ -111,7 +113,8 @@ def done(pile):
         _data["reviewed"].append(pile)
         _data["reviewed"].sort()
     _save()
-    print(f"pile {pile} checked ({len(_data['reviewed'])}/10 done)")
+    n_piles = len({n[5:8] for n in _data["crops"]})
+    print(f"pile {pile} checked ({len(_data['reviewed'])}/{n_piles} done)")
 
 
 def _check(photo, quiet):
