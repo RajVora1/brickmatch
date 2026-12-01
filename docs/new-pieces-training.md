@@ -113,13 +113,14 @@ Then for each pile 1 to 15: `pl.show(n)`, fix, `pl.done(n)`. How it works and wh
 `docs/pile-retraining.md` Step 3. If a Colab disconnect happens, just re-run the `import` and `pl.open` lines.
 
 **The new pieces need you most.** The old model doesn't know them, so it can only guess a wrong type, and
-those crops show up with red titles. Type the full id for them, for example:
+those crops show up with red titles. Fix them with a short name or the full id, for example:
 
 ```python
-pl.fix('pile_011_2', {4: 'arch_1x4', 9: 'window_1x2x2', 12: 'slope_inv45_2x2'})
+pl.fix('pile_011_2', {4: 'arch', 9: 'win', 12: 'inv'})
 ```
 
-Ids: `brick_2x3`, `slope45_2x4`, `slope_inv45_2x2`, `arch_1x4`, `window_1x2x2`. Telling them apart:
+Short names for the new pieces: `2x3` (brick_2x3), `s2x4` (slope45_2x4), `inv` (slope_inv45_2x2),
+`arch` (arch_1x4), `win` (window_1x2x2). Telling them apart:
 - **2x3 vs 2x2 / 2x4 brick:** count the studs along the long side.
 - **Inverted slope vs 2x2 brick:** from above they look alike. Look for the angled face underneath or on the side.
 - **Slope 2x4 vs slope 2x2:** the 2x4 is twice as wide, with 4 studs along the top row instead of 2.
