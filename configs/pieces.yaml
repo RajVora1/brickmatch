@@ -1,27 +1,32 @@
 # BrickMatch v1 piece vocabulary.
 # The detector predicts `type` only; color is a separate attribute (see colors.yaml).
 # Part numbers are BrickLink/LDraw IDs so you can cross-reference Rebrickable and render LDraw models.
-# Tier 1 = start here (8 types, all well stocked in LEGO Classic 10698). Tier 2 = add once tier 1 works
-# on your own photos, or once you own ~10+ of the piece (plates 2x2/2x4, window, door frame need a top-up order).
+# Tier 1 = the 13 types the model learns and builds use (all in LEGO Classic 10698). The first 8 came first;
+# brick 2x3, slope 2x4, inverted slope 2x2, arch 1x4 and window 1x2x2 were added 2026-11-30 for bigger builds.
+# Tier 2 = not learned yet.
+# in_box: how many LEGO Classic Large Creative Brick Box 10698 has (BrickLink inventory). Every build must fit in one box.
 
 pieces:
   # --- Bricks ---
-  - {id: brick_1x1,  part: "3005", name: "Brick 1 x 1",  tier: 1}
-  - {id: brick_1x2,  part: "3004", name: "Brick 1 x 2",  tier: 1}
-  - {id: brick_1x4,  part: "3010", name: "Brick 1 x 4",  tier: 1}
-  - {id: brick_2x2,  part: "3003", name: "Brick 2 x 2",  tier: 1}
-  - {id: brick_2x3,  part: "3002", name: "Brick 2 x 3",  tier: 2}  # easily confused with 2x2 / 2x4
-  - {id: brick_2x4,  part: "3001", name: "Brick 2 x 4",  tier: 1}
+  - {id: brick_1x1,  part: "3005", name: "Brick 1 x 1",  tier: 1, in_box: 48}
+  - {id: brick_1x2,  part: "3004", name: "Brick 1 x 2",  tier: 1, in_box: 120}
+  - {id: brick_1x4,  part: "3010", name: "Brick 1 x 4",  tier: 1, in_box: 28}
+  - {id: brick_2x2,  part: "3003", name: "Brick 2 x 2",  tier: 1, in_box: 61}
+  - {id: brick_2x3,  part: "3002", name: "Brick 2 x 3",  tier: 1, in_box: 20}  # count the studs: easily confused with 2x2 / 2x4
+  - {id: brick_2x4,  part: "3001", name: "Brick 2 x 4",  tier: 1, in_box: 67}
   # --- Plates ---
-  - {id: plate_1x2,  part: "3023", name: "Plate 1 x 2",  tier: 1}
-  - {id: plate_1x4,  part: "3710", name: "Plate 1 x 4",  tier: 2}
-  - {id: plate_2x2,  part: "3022", name: "Plate 2 x 2",  tier: 2}  # only 2 in 10698
-  - {id: plate_2x4,  part: "3020", name: "Plate 2 x 4",  tier: 2}  # only 6 in 10698
+  - {id: plate_1x2,  part: "3023", name: "Plate 1 x 2",  tier: 1, in_box: 10}
+  - {id: plate_1x4,  part: "3710", name: "Plate 1 x 4",  tier: 2, in_box: 10}
+  - {id: plate_2x2,  part: "3022", name: "Plate 2 x 2",  tier: 2, in_box: 2}
+  - {id: plate_2x4,  part: "3020", name: "Plate 2 x 4",  tier: 2, in_box: 6}
   # --- Slopes (roofs) ---
-  - {id: slope45_2x1, part: "3040", name: "Slope 45 2 x 1", tier: 1}
-  - {id: slope45_2x2, part: "3039", name: "Slope 45 2 x 2", tier: 1}
+  - {id: slope45_2x1, part: "3040", name: "Slope 45 2 x 1", tier: 1, in_box: 30}
+  - {id: slope45_2x2, part: "3039", name: "Slope 45 2 x 2", tier: 1, in_box: 30}
+  - {id: slope45_2x4, part: "3037", name: "Slope 45 2 x 4", tier: 1, in_box: 8}
+  - {id: slope_inv45_2x2, part: "3660", name: "Slope, Inverted 45 2 x 2", tier: 1, in_box: 18}
+  - {id: arch_1x4,   part: "3659", name: "Arch 1 x 4",   tier: 1, in_box: 4}  # all red in 10698
   # --- House parts ---
-  - {id: window_1x2x2, part: "60592", name: "Window 1 x 2 x 2 Flat Front", tier: 2}  # only 5 in 10698
-  - {id: door_frame_1x4x6, part: "60596", name: "Door Frame 1 x 4 x 6", tier: 2}  # only 1 in 10698
+  - {id: window_1x2x2, part: "60592", name: "Window 1 x 2 x 2 Flat Front", tier: 1, in_box: 5}  # frame + clear glass (60601) count as one piece
+  - {id: door_frame_1x4x6, part: "60596", name: "Door Frame 1 x 4 x 6", tier: 2, in_box: 1}
   # --- Finishing ---
-  - {id: tile_1x2,   part: "3069", name: "Tile 1 x 2 (smooth)", tier: 2}
+  - {id: tile_1x2,   part: "3069", name: "Tile 1 x 2 (smooth)", tier: 2, in_box: 3}

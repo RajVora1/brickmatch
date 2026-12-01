@@ -28,6 +28,10 @@ from brickmatch.match import load_builds
 ROOT = Path(__file__).resolve().parent.parent
 NAMES = {p["id"]: p["name"] for p in yaml.safe_load((ROOT / "configs/pieces.yaml").read_text())["pieces"]}
 COLOR_RGB = {c["id"]: c["rgb"] for c in yaml.safe_load((ROOT / "configs/colors.yaml").read_text())["colors"]}
+# More box colors, for drawing only (color detection still uses colors.yaml).
+COLOR_RGB.update({"magenta": [146, 57, 120], "lime": [187, 233, 11], "medium_azure": [54, 174, 191],
+                  "reddish_brown": [88, 42, 18], "dark_red": [114, 14, 15], "orange": [254, 138, 24],
+                  "medium_nougat": [170, 125, 85], "dark_bluish_gray": [108, 110, 104]})
 
 # Size at rot 0: (studs along x, studs along y, height in plates).
 SHAPES = {
@@ -39,14 +43,22 @@ SHAPES = {
     "plate_1x2": (2, 1, 1),
     "slope45_2x1": (1, 2, 3),  # 1 wide, 2 deep: studs on the back row, slope over the front row
     "slope45_2x2": (2, 2, 3),
+    "brick_2x3": (3, 2, 3),
+    "slope45_2x4": (4, 2, 3),  # 4 wide, 2 deep: like the 2x2 slope, twice as wide
+    "slope_inv45_2x2": (2, 2, 3),  # upside-down slope: full on top, only the back row reaches the bottom
+    "arch_1x4": (4, 1, 3),  # rests on its two end studs, with an opening under the middle two
+    "window_1x2x2": (2, 1, 6),  # two bricks tall
 }
-SLOPES = {"slope45_2x1", "slope45_2x2"}
+SLOPES = {"slope45_2x1", "slope45_2x2", "slope45_2x4"}
+INVERTED = {"slope_inv45_2x2"}  # rot sets which way the overhang points (0 = toward the front), like slopes
 # Which way a slope faces (runs downhill) for each rotation, as a step in (x, y).
 SLOPE_FACING = {0: (0, -1), 90: (1, 0), 180: (0, 1), 270: (-1, 0)}
 # Used when a placement has no color, so each piece type looks different in the pictures.
 DEFAULT_COLORS = {
     "brick_1x1": "yellow", "brick_1x2": "blue", "brick_1x4": "red", "brick_2x2": "green",
     "brick_2x4": "red", "plate_1x2": "tan", "slope45_2x1": "blue", "slope45_2x2": "light_bluish_gray",
+    "brick_2x3": "tan", "slope45_2x4": "red", "slope_inv45_2x2": "white", "arch_1x4": "light_bluish_gray",
+    "window_1x2x2": "white",
 }
 
 
@@ -78,6 +90,29 @@ def stud_cells(p):
     return top
 
 
+def bottom_cells(p):
+    """The (x, y) squares on the underside of a piece that can press onto studs below it.
+
+    Most pieces use their whole footprint. An inverted slope only reaches down on its back row, and an arch only
+    on its two ends.
+    """
+    w, d, _ = footprint(p)
+    under = {(p["x"] + i, p["y"] + j) for i in range(w) for j in range(d)}
+    if p["piece"] in INVERTED:
+        fx, fy = SLOPE_FACING[p.get("rot", 0)]
+        # The overhang row is the one in the direction the overhang points; the rest reaches the bottom.
+        if fx:
+            over = p["x"] + w - 1 if fx > 0 else p["x"]
+            under = {c for c in under if c[0] != over}
+        else:
+            over = p["y"] + d - 1 if fy > 0 else p["y"]
+            under = {c for c in under if c[1] != over}
+    elif p["piece"] == "arch_1x4":
+        ends = [(p["x"], p["y"]), (p["x"] + w - 1, p["y"] + d - 1)]
+        under = set(ends)
+    return under
+
+
 def check_layout(build):
     """Return a list of problems with a build's layout (empty means it looks buildable)."""
     layout = build.get("layout") or []
@@ -105,8 +140,7 @@ def check_layout(build):
     for i, p in enumerate(layout):
         if p["z"] == 0:
             continue
-        w, d, _ = footprint(p)
-        under = [(p["x"] + a, p["y"] + b, p["z"]) for a in range(w) for b in range(d)]
+        under = [(x, y, p["z"]) for x, y in bottom_cells(p)]
         if not any(c in studs for c in under):
             problems.append(f"piece {i} ({p['piece']}) at z={p['z']} is not pressed onto any studs")
     return problems
@@ -154,6 +188,9 @@ def where(p, x0=0, y0=0):
     if p["piece"] in SLOPES:
         facing = {0: "front", 90: "right", 180: "back", 270: "left"}[p.get("rot", 0)]
         return f"{cols}, {rows}, sloping down toward the {facing}"
+    if p["piece"] in INVERTED:
+        facing = {0: "front", 90: "right", 180: "back", 270: "left"}[p.get("rot", 0)]
+        return f"{cols}, {rows}, overhanging toward the {facing}"
     if w == d:
         return f"{cols}, {rows}"
     return f"{'left to right' if w > d else 'front to back'} over {cols}, {rows}"
