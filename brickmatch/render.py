@@ -14,7 +14,7 @@ The camera looks from the front right and above, so you see each piece's top, fr
 """
 import math
 
-from brickmatch.instructions import SLOPE_FACING, SLOPES, _rgb, footprint, stud_cells
+from brickmatch.instructions import INVERTED, SLOPE_FACING, SLOPES, _rgb, bottom_cells, footprint, stud_cells
 
 PLATE = 0.4  # plate height in studs
 STUD_R, STUD_H = 0.3, 0.17
@@ -73,43 +73,76 @@ BOX_FACES = {  # normal -> corners of that face of the unit box [0,1]^3 (z scale
 
 
 def _cells_of(p):
-    """Yield (cell, kind) for every unit cell of a piece. kind is 'full' or ('slope', level, facing)."""
+    """Yield (cell, kind) for every unit cell of a piece. kind is 'full', or ('cut', keep, normal, surface) for a
+    cell that a flat cut passes through: keep(point) >= 0 inside the piece, normal points out of the cut, and
+    surface(x, y) is the cut's height there (in studs).
+    """
     w, d, h = footprint(p)
     studs = stud_cells(p)
+    cut = _cut(p)
     for i in range(w):
         for j in range(d):
             cx, cy = p["x"] + i, p["y"] + j
             for k in range(h):
                 cell = (cx, cy, p["z"] + k)
-                if p["piece"] in SLOPES and (cx, cy) not in studs and k > 0:
-                    yield cell, ("slope", k, SLOPE_FACING[p.get("rot", 0)])
+                if cut and cut[0](cx, cy, k, studs):
+                    yield cell, ("cut", *cut[1:])
                 else:
                     yield cell, "full"
 
 
-def _slope_keep(cell, level, facing):
-    """f(point) >= 0 inside the slope: the surface rises from 1 plate at the downhill edge to 3 at the back."""
-    cx, cy, cz = cell
-    z0 = cz - level
-    fx, fy = facing
-
-    def f(pt):
-        x, y, z = pt
-        if fx > 0:
-            u = cx + 1 - x
-        elif fx < 0:
-            u = x - cx
-        elif fy > 0:
-            u = cy + 1 - y
-        else:
-            u = y - cy
-        return (z0 + 1 + 2 * u) * PLATE - z
-    return f
+def _downhill(p, x, y, row_x, row_y):
+    """How far (0 to 1) a point is across the 1-stud row at (row_x, row_y), measured in the piece's facing
+    direction: 0 at the row's uphill (back) edge, 1 at its downhill (front) edge."""
+    fx, fy = SLOPE_FACING[p.get("rot", 0)]
+    if fx > 0:
+        return x - row_x
+    if fx < 0:
+        return row_x + 1 - x
+    if fy > 0:
+        return y - row_y
+    return row_y + 1 - y
 
 
-def _slope_normal(facing):
-    fx, fy = facing
-    return (fx * 2 * PLATE, fy * 2 * PLATE, 1.0)  # rises 2 plates over 1 stud, away from the facing direction
+def _cut(p):
+    """For pieces that are not plain boxes: (which cells are cut, keep, normal, surface), else None."""
+    z0 = p["z"] * PLATE
+    fx, fy = SLOPE_FACING[p.get("rot", 0)]
+    w, d, _ = footprint(p)
+    if p["piece"] in SLOPES:
+        # The downhill row: its top falls from 3 plates at the back edge to 1 plate at the front edge.
+        row_x = p["x"] + w - 1 if fx > 0 else p["x"]
+        row_y = p["y"] + d - 1 if fy > 0 else p["y"]
+
+        def surface(x, y):
+            return z0 + (3 - 2 * _downhill(p, x, y, row_x, row_y)) * PLATE
+        return ((lambda cx, cy, k, studs: (cx, cy) not in studs and k > 0),
+                lambda q: surface(q[0], q[1]) - q[2], (fx * 2 * PLATE, fy * 2 * PLATE, 1.0), surface)
+    if p["piece"] in INVERTED:
+        # The overhang row: its underside rises from the bottom at the back edge to 2 plates up at the front edge.
+        row_x = p["x"] + w - 1 if fx > 0 else p["x"]
+        row_y = p["y"] + d - 1 if fy > 0 else p["y"]
+
+        def surface(x, y):
+            return z0 + 2 * _downhill(p, x, y, row_x, row_y) * PLATE
+        under = bottom_cells(p)
+        return ((lambda cx, cy, k, studs: (cx, cy) not in under and k < 2),
+                lambda q: q[2] - surface(q[0], q[1]), (fx * 2 * PLATE, fy * 2 * PLATE, -1.0), surface)
+    if p["piece"] == "arch_1x4":
+        # A pointed opening under the middle two studs, 2 plates high in the middle.
+        along_x = w > d
+        a0 = p["x"] if along_x else p["y"]
+        under = bottom_cells(p)
+
+        def surface(x, y):
+            t = (x if along_x else y) - a0  # 0 to 4 along the arch
+            return z0 + max(0.0, 2 - 2 * abs(t - 2)) * PLATE
+
+        def keep(q):
+            return q[2] - surface(q[0], q[1])
+        # Each middle cell is cut by a different flat side of the point, so pick the normal per cell side.
+        return ((lambda cx, cy, k, studs: (cx, cy) not in under and k < 2), keep, None, surface)
+    return None
 
 
 def render(ax, pieces, missing=frozenset(), studs=True, edge_width=1.0):
@@ -148,19 +181,25 @@ def render(ax, pieces, missing=frozenset(), studs=True, edge_width=1.0):
                 continue  # inside a slope: the slice above (or nothing, at the top) covers it
             pts = [(cx + a, cy + b, (cz + c) * PLATE) for a, b, c in corners]
             if kind != "full":
-                pts = _clip(pts, _slope_keep(cell, kind[1], kind[2]))
+                pts = _clip(pts, kind[1])
                 if len(pts) < 3 or _area2d(pts) < 1e-6:
                     continue
             elif normal == (0, 0, 1) and nb in owner and owner[nb][0] is p:
                 continue  # top of a slope's bottom slice, covered by the slice above
-            faces.append((key, p, normal, pts, _shade(rgb, normal), alpha))
+            frame_parts, glass = _split_glass(p, normal, pts)
+            for part in frame_parts:
+                faces.append((key, p, normal, part, _shade(rgb, normal), alpha))
+            for part in glass:
+                faces.append((key, p, normal, part, _shade(PANE_RGB, normal), alpha))
         if kind != "full":
-            _, level, facing = kind
-            n = _slope_normal(facing)
+            _, keep, n, surface = kind
+            if n is None:  # arch: the side of the point this cell is on
+                gx = surface(cx + 1, cy) - surface(cx, cy)
+                gy = surface(cx, cy + 1) - surface(cx, cy)
+                n = (gx, gy, -1.0)
             if _dot(n, CAM) > 1e-9:
-                f = _slope_keep(cell, level, facing)
-                # The sloped surface over this cell, cut to the slice's height band.
-                cap = [(cx + a, cy + b, f((cx + a, cy + b, 0))) for a, b in [(0, 0), (1, 0), (1, 1), (0, 1)]]
+                # The cut surface over this cell, trimmed to the cell's height band.
+                cap = [(cx + a, cy + b, surface(cx + a, cy + b)) for a, b in [(0, 0), (1, 0), (1, 1), (0, 1)]]
                 cap = _clip(cap, lambda q: (cz + 1) * PLATE - q[2])
                 cap = _clip(cap, lambda q: q[2] - cz * PLATE) if cap else cap
                 if len(cap) >= 3 and _area2d(cap) > 1e-6:
@@ -217,6 +256,40 @@ def render(ax, pieces, missing=frozenset(), studs=True, edge_width=1.0):
     xs = [x for t in items for x, _ in t[2]]
     ys = [y for t in items for _, y in t[2]]
     return min(xs), max(xs), min(ys), max(ys)
+
+
+PANE_RGB = (0.72, 0.86, 0.96)
+
+
+def _pane_normals(p):
+    w, d, _ = footprint(p)
+    return [(0, -1, 0), (0, 1, 0)] if w > d else [(-1, 0, 0), (1, 0, 0)]
+
+
+def _pane_sides(p):
+    """The glass rectangle of a window as four f(point) >= 0 tests (inside all four = on the glass)."""
+    w, d, h = footprint(p)
+    ax = 0 if w > d else 1
+    lo = (p["x"] if ax == 0 else p["y"]) + 0.25
+    hi = (p["x"] + w if ax == 0 else p["y"] + d) - 0.25
+    zlo, zhi = (p["z"] + 0.9) * PLATE, (p["z"] + h - 0.9) * PLATE
+    return [lambda q: q[ax] - lo, lambda q: hi - q[ax], lambda q: q[2] - zlo, lambda q: zhi - q[2]]
+
+
+def _split_glass(p, normal, pts):
+    """Split one cell face of a window into (frame pieces, glass pieces), all convex, with no overlap."""
+    if p["piece"] != "window_1x2x2" or normal not in _pane_normals(p):
+        return [pts], []
+    frame, rest = [], pts
+    for f in _pane_sides(p):
+        if len(rest) < 3:
+            break
+        outside = _clip(rest, lambda q, f=f: -f(q))
+        if len(outside) >= 3 and _area2d(outside) > 1e-6:
+            frame.append(outside)
+        rest = _clip(rest, f)
+    glass = [rest] if len(rest) >= 3 and _area2d(rest) > 1e-6 else []
+    return frame, glass
 
 
 def _hull(points):
