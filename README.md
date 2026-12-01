@@ -55,7 +55,7 @@ Tier 2, not learned yet: plate 1x4, plate 2x2, plate 2x4, door frame 1x4x6, tile
 ## Plan
 
 1. **Setup and warm-up**: PyTorch on Colab/Kaggle; train a classifier on Kaggle "Images of LEGO Bricks".
-2. **Builds and matcher**: `builds.json` has 30 hand-made builds (8 towers, 7 walls, 6 bridges, 9 houses) using only tier-1 pieces; `python tests/test_builds.py` checks them. Try `python -m brickmatch.match '{"brick_2x2": 8}'`.
+2. **Builds and matcher**: `builds.json` has 32 builds (9 towers, 7 walls, 7 bridges, 9 houses) using only tier-1 pieces: 24 laid out by hand, 8 made by the generator in `builds/generate_builds.py`; `python tests/test_builds.py` checks them. Try `python -m brickmatch.match '{"brick_2x2": 8}'`.
 3. **Collect and label**: mixed piles (boxes only) and single-type piles (free type labels). See `docs/labeling-guide.md`.
 4. **Stage 1**: `python train/train_detector.py`. Watch recall.
 5. **Stage 2**: `python train/train_classifier.py --arch resnet18`, then `--arch vit_b_16`; repeat with `--train-fraction 0.25 / 0.5` to see how each scales with data.
