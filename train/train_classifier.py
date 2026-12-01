@@ -9,6 +9,7 @@ test/ should be crops from your own held-out piles only, so the score reflects r
     python train/train_classifier.py --arch vit_b_16
     python train/train_classifier.py --arch resnet18 --train-fraction 0.25   # data-size comparison
     python train/train_classifier.py --arch resnet18 --pad --balance         # keep whole pieces, even out types
+    python train/train_classifier.py --arch resnet18 --pad --balance --tag piles  # after add_pile_crops.py
 """
 import argparse
 import json
@@ -77,6 +78,7 @@ def main():
     ap.add_argument("--train-fraction", type=float, default=1.0, help="use part of the training set")
     ap.add_argument("--pad", action="store_true", help="pad crops to square instead of cropping them")
     ap.add_argument("--balance", action="store_true", help="sample every piece type equally often")
+    ap.add_argument("--tag", default="", help="added to the output name, so a new run never overwrites an old model")
     args = ap.parse_args()
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -106,7 +108,7 @@ def main():
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, args.epochs)
     loss_fn = nn.CrossEntropyLoss(label_smoothing=0.1)
 
-    tag = "_pad" * args.pad + "_bal" * args.balance
+    tag = "_pad" * args.pad + "_bal" * args.balance + (f"_{args.tag}" if args.tag else "")
     out = ROOT / f"runs/classifier_{args.arch}_{args.train_fraction}{tag}.pt"
     out.parent.mkdir(parents=True, exist_ok=True)
     best = 0.0
@@ -127,7 +129,7 @@ def main():
 
     model.load_state_dict(torch.load(out)["model"])
     test_acc, confusion = evaluate(model, loader(test_ds, False), device, len(test_ds.classes))
-    print(f"test acc on real crops: {test_acc:.3f}")
+    print(f"test acc on single-type crops: {test_acc:.3f}")
     out.with_suffix(".confusion.json").write_text(json.dumps(
         {"classes": test_ds.classes, "matrix": confusion.tolist()}, indent=1))
 
