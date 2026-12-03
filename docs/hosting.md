@@ -135,7 +135,8 @@ The Space also serves the whole website at `https://<hf-user>-brickmatch.hf.spac
 
 1. **Settings > Secrets and variables > Actions > Variables > New repository variable**:
    `BRICKMATCH_API_URL` = `https://<hf-user>-brickmatch.hf.space` (no slash at the end).
-   Until this variable exists, the website workflow is skipped on every push (a grey mark, not a red X).
+   Until this variable exists, the site still goes up, but only browsing builds and typed-in counts work: the photo
+   finder, step pictures, 3D view and booklets say the server isn't online yet.
 2. **Settings > Pages > Build and deployment > Source**: choose **GitHub Actions**.
 3. **Actions** tab > **Deploy website to GitHub Pages** > **Run workflow**.
 4. After about a minute the site is at **https://rajvora1.github.io/brickmatch/**. The link also shows on the
