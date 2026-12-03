@@ -8,6 +8,9 @@
   "use strict";
 
   const API = (window.BRICKMATCH_API || "").replace(/\/+$/, "");
+  // "none": the site is published without the API (GitHub Pages before the Hugging Face Space is set up).
+  const NO_API = API === "none";
+  const NO_API_MSG = "The photo finder, step pictures, 3D view and booklets need the BrickMatch server, which isn't online yet. You can still type in your pieces and see what you can build.";
   const MAX_SIDE = 2048; // photos are shrunk before upload; the server does the same
   const CATEGORIES = [["all", "All"], ["house", "Houses"], ["tower", "Towers"], ["wall", "Walls"], ["bridge", "Bridges"]];
   const BOX_COLORS = ["#ff4d4d", "#ffcd03", "#3fa9ff", "#2ee07a", "#ff8a00", "#c77dff", "#ff5fb0", "#00e0d0"];
@@ -66,6 +69,7 @@
 
   async function api(path, opts = {}, timeoutMs = 90000) {
     const ctrl = new AbortController();
+    if (NO_API) throw new Error(NO_API_MSG);
     const timer = setTimeout(() => ctrl.abort(), timeoutMs);
     try {
       const res = await fetch(API + path, { ...opts, signal: ctrl.signal });
@@ -94,6 +98,7 @@
   }
 
   async function checkServer(attempt = 0) {
+    if (NO_API) { state.api = "none"; setPill("bad", "Photo finder offline"); return; }
     try {
       const res = await api("/api/health", {}, 15000);
       const h = await res.json();
@@ -202,6 +207,7 @@
     try {
       result = await (await api("/api/detect", { method: "POST", body: form }, 150000)).json();
     } catch (e) {
+      if (NO_API) { showStatus(NO_API_MSG, true); return; }
       showStatus(e.status === 503 ? `The photo finder isn't running right now (${e.message}) You can still type in your pieces.` : e.message, true);
       return;
     }

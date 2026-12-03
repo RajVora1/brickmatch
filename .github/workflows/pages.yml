@@ -1,6 +1,8 @@
 # Publishes the website (web/) to GitHub Pages on every push to main.
 # Setup (once): docs/hosting.md, Part 4. Settings > Pages > Source: "GitHub Actions", and the repository
 # variable BRICKMATCH_API_URL set to the Space's address (e.g. https://rajvora1-brickmatch.hf.space).
+# Without that variable the site still goes up: browsing builds and matching typed-in counts work, the photo
+# finder, step pictures, 3D view and booklets say the server isn't online yet.
 name: Deploy website to GitHub Pages
 
 on:
@@ -21,8 +23,6 @@ concurrency:
 
 jobs:
   build:
-    # Skipped (not failed) until the site is set up: docs/hosting.md, Part 4 sets this variable.
-    if: ${{ vars.BRICKMATCH_API_URL != '' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -37,7 +37,10 @@ jobs:
         env:
           API_URL: ${{ vars.BRICKMATCH_API_URL }}
         run: |
-          if [ -z "$API_URL" ]; then echo "::warning::BRICKMATCH_API_URL isn't set, so photos won't work on the site yet (docs/hosting.md, Part 4)."; fi
+          if [ -z "$API_URL" ]; then
+            echo "::warning::BRICKMATCH_API_URL isn't set, so the site goes up without photos, step pictures, 3D or booklets (docs/hosting.md, Part 4)."
+            API_URL=none
+          fi
           printf 'window.BRICKMATCH_API = "%s";\n' "$API_URL" > web/config.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
